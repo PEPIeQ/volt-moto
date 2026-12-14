@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLT MOTO BG | Електрически и Кросови Мотори</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    h1, h2, h3, .brand-font { font-family: 'Montserrat', sans-serif; }
+    .gradient-hero {
+      background: linear-gradient(135deg, #ff512f 0%, #f09819 50%, #ff2a6d 100%);
+    }
+    .card-hover { transition: all 0.25s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 25px -5px rgba(255, 81, 47, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- НАВИГАЦИЯ (БЕЗ АДМИН БУТОН) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showStoreView()">
+        <div class="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center text-white font-black text-xl shadow-md">⚡</div>
+        <span class="brand-font font-black text-xl tracking-tight text-slate-900">VOLT<span class="text-orange-500">MOTO</span></span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openCart()" class="relative bg-slate-900 hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-semibold text-sm transition flex items-center gap-2 shadow">
+          <span>🛒 Количка</span>
+          <span id="cartCount" class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. ПУБЛИЧЕН МАГАЗИН ==================== -->
+  <main id="storeView" class="flex-1">
+    <section class="gradient-hero text-white py-14 px-4 shadow-inner">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="max-w-2xl">
+          <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+            🔥 Нови модели 2026 • Бърза доставка
+          </span>
+          <h1 class="text-4xl sm:text-5xl font-black leading-tight mb-4">
+            МОЩНОСТ БЕЗ ГРАНИЦИ. ИЗБЕРИ СВОЯ МОТОР.
+          </h1>
+          <p class="text-white/90 text-lg mb-6 font-medium">
+            Подбрани кросови и електрически мотори с доказани характеристики, директен внос и топ цени.
+          </p>
+          <a href="#catalog" class="inline-block bg-slate-950 hover:bg-slate-800 text-white font-bold px-7 py-3.5 rounded-xl shadow-lg transition">
+            Разгледай моторите ↓
+          </a>
+        </div>
+        <div class="bg-white/15 backdrop-blur-md p-6 rounded-2xl border border-white/30 max-w-sm w-full">
+          <div class="text-sm font-bold uppercase tracking-wider text-yellow-200 mb-2">Защо от нас?</div>
+          <ul class="space-y-2.5 text-sm font-medium">
+            <li>✅ Реални снимки и пълни спецификации</li>
+            <li>✅ Преглед и тест преди плащане</li>
+            <li>✅ Съдействие за части и тунинг</li>
+            <li>✅ Бърза поръчка без излишна бюрокрация</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Налични мотори (<span id="totalBikes">0</span>)</h2>
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Търси модел, мощност..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm" />
+          <select id="sortSelect" onchange="renderProducts()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="newest">Най-нови</option>
+            <option value="price_asc">Цена: Ниска към висока</option>
+            <option value="price_desc">Цена: Висока към ниска</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 2. СКРИТ АДМИН ПАНЕЛ (CTRL + SHIFT + A) ==================== -->
+  <section id="adminView" class="hidden flex-1 bg-slate-900 text-slate-100 py-10 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-orange-400">Контролен панел на собственика</span>
+          <h2 class="text-3xl font-black text-white">Добавяне на мотори чрез URL</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700">⬇️ Експорт JSON</button>
+          <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg">Изход от Админ</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 mb-8 shadow-xl">
+        <h3 class="text-lg font-extrabold text-orange-400 mb-4">1. Постави линк (URL) към мотора от друг сайт</h3>
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <input type="url" id="scrapeUrlInput" placeholder="https://example.com/product/electric-dirt-bike..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <button onclick="fetchBikeFromUrl()" id="fetchBtn" class="gradient-hero text-white font-extrabold px-6 py-3 rounded-xl shadow-lg hover:opacity-95 transition whitespace-nowrap">
+            ⚡ Извлечи данните
+          </button>
+        </div>
+        <p id="scrapeStatus" class="text-xs text-slate-400">Постави линк и натисни бутона – системата автоматично ще издърпа заглавие, снимки, описание и характеристики.</p>
+
+        <hr class="border-slate-700 my-6" />
+
+        <h3 class="text-lg font-extrabold text-emerald-400 mb-4">2. Прегледай, задай ТВОЯ цена и публикувай</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Заглавие на мотора *</label>
+            <input type="text" id="prodTitle" placeholder="Напр. Yozma IN 10 Pro 5500W" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-orange-400 mb-1">Твоята продажна цена (в € или лв.) *</label>
+            <input type="number" id="prodPrice" placeholder="Напр. 2490" class="w-full bg-slate-950 border-2 border-orange-500/60 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Валута</label>
+            <select id="prodCurrency" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+              <option value="€">€ (Евро)</option>
+              <option value="лв.">лв. (Лева)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Категория / Таг</label>
+            <input type="text" id="prodBadge" value="НАЛИЧЕН" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Снимки (URL адреси, по един на ред – първият е основен) *</label>
+            <textarea id="prodImages" rows="3" placeholder="https://.../snimka1.jpg&#10;https://.../snimka2.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 font-mono"></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Характеристики (по една на ред, формат: Име: Стойност)</label>
+            <textarea id="prodSpecs" rows="4" placeholder="Мощност: 5500W&#10;Батерия: 60V 30Ah&#10;Макс. скорост: 85 км/ч&#10;Пробег: до 70 км" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200"></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Описание</label>
+            <textarea id="prodDesc" rows="3" placeholder="Подробно описание на мотора..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-200"></textarea>
+          </div>
+        </div>
+
+        <button onclick="saveNewBike()" class="mt-5 w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-3.5 rounded-xl text-base shadow-lg transition">
+          ✅ ПУБЛИКУВАЙ МОТОРА В МАГАЗИНА
+        </button>
+      </div>
+
+      <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6">
+        <h3 class="text-lg font-extrabold text-white mb-4">Активни обяви в магазина (Можеш да триеш или променяш цена)</h3>
+        <div id="adminProductsList" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== МОДАЛ ЗА ДЕТАЙЛИ НА МОТОР ==================== -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl my-8">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛ ЗА КОЛИЧКА И ПОРЪЧКА ==================== -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-xl font-black">Твоята количка</h3>
+        <button onclick="closeCart()" class="text-slate-400 hover:text-slate-800 text-2xl font-bold">&times;</button>
+      </div>
+      <div id="cartItems" class="space-y-3 max-h-60 overflow-y-auto mb-4"></div>
+      <div class="border-t pt-3 flex justify-between items-center font-black text-lg mb-4">
+        <span>Общо:</span>
+        <span id="cartTotal" class="text-orange-600">0 €</span>
+      </div>
+      <form onsubmit="submitOrder(event)" class="space-y-3">
+        <input type="text" required placeholder="Твоето име и фамилия" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input type="tel" required placeholder="Телефон за връзка (Viber / обаждане)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input type="text" required placeholder="Град / Офис на Еконт или Спиди" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <button type="submit" class="w-full gradient-hero text-white font-black py-3 rounded-xl shadow-lg hover:opacity-95 transition">
+          🚀 ИЗПРАТИ ПОРЪЧКАТА
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== СКРИТ ВХОД ЗА АДМИН (CTRL + SHIFT + A) ==================== -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 text-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-xl font-black mb-2">Достъп само за собственика</h3>
+      <p class="text-xs text-slate-400 mb-4">Въведи админ паролата, за да добавяш обяви по URL.</p>
+      <input type="password" id="adminPassInput" placeholder="Парола..." onkeydown="if(event.key==='Enter') checkAdminPass()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm mb-3 text-white" />
+      <div class="flex gap-2">
+        <button onclick="checkAdminPass()" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm">Влез</button>
+        <button onclick="document.getElementById('loginModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-800 rounded-xl text-sm">Отказ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-slate-950 text-slate-400 text-center py-6 text-xs mt-12">
+    <p>© 2026 VOLTMOTO BG. Всички права запазени.</p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // НАСТРОЙКИ НА СОБСТВЕНИКА (СМЕНИ ПАРОЛАТА ТУК!)
+    // ==========================================
+    const ADMIN_PASSWORD = "admin123"; // <-- СМЕНИ ТОВА С ТВОЯ ТАЙНА ПАРОЛА!
+
+    const defaultBikes = [
+      {
+        id: 1,
+        title: "Yozma IN 10 Pro Electric Dirt Bike",
+        price: 2350,
+        currency: "€",
+        badge: "ТОП МОДЕЛ",
+        images: [
+          "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80"
+        ],
+        specs: [
+          "Мощност: 5500W Пикова",
+          "Батерия: 60V 30Ah Lithium",
+          "Макс. скорост: 85 км/ч",
+          "Окачване: Регулируемо Off-Road"
+        ],
+        desc: "Мощен електрически кросов мотор, създаден за тежки офроуд трасета, гори и планински пътеки. Брутално ускорение и ниска поддръжка."
+      },
+      {
+        id: 2,
+        title: "Surron Light Bee X Edition",
+        price: 3490,
+        currency: "€",
+        badge: "ХИТ ПРОДАЖБИ",
+        images: [
+          "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=900&q=80"
+        ],
+        specs: [
+          "Мощност: 6000W",
+          "Тегло: 56 кг",
+          "Батерия: 60V 40Ah",
+          "Спирачки: Хидравлични дискови"
+        ],
+        desc: "Легендарният лек електрически мотор с алуминиева рамка, перфектен баланс и огромни възможности за тунинг."
+      }
+    ];
+
+    let bikes = JSON.parse(localStorage.getItem("voltmoto_bikes")) || defaultBikes;
+    let cart = [];
+    let isAdminLoggedIn = false;
+
+    // ==================== КЛАВИШНА КОМБИНАЦИЯ CTRL + SHIFT + A ====================
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.code === "KeyA" || e.key.toLowerCase() === "a" || e.key.toLowerCase() === "а")) {
+        e.preventDefault();
+        toggleAdminAuth();
+      }
+    });
+
+    function saveToStorage() {
+      localStorage.setItem("voltmoto_bikes", JSON.stringify(bikes));
+    }
+
+    // ==================== АВТОМАТИЧНО ИЗВЛИЧАНЕ ОТ URL ====================
+    async function fetchBikeFromUrl() {
+      const url = document.getElementById("scrapeUrlInput").value.trim();
+      const statusEl = document.getElementById("scrapeStatus");
+      const btn = document.getElementById("fetchBtn");
+
+      if (!url) {
+        alert("Моля, постави валиден URL адрес!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ Извличане...";
+      statusEl.innerText = "Свързване със сайта и извличане на снимки, заглавие и характеристики...";
+      statusEl.className = "text-xs text-orange-400 font-semibold";
+
+      try {
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+        const res = await fetch(proxyUrl);
+        const data = await res.json();
+
+        if (!data.contents) throw new Error("Неуспешно зареждане на страницата.");
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(data.contents, "text/html");
+
+        const ogTitle = doc.querySelector('meta[property="og:title"]')?.content;
+        const h1Title = doc.querySelector("h1")?.innerText;
+        const docTitle = doc.title;
+        const extractedTitle = (ogTitle || h1Title || docTitle || "").trim();
+
+        const ogDesc = doc.querySelector('meta[property="og:description"]')?.content;
+        const metaDesc = doc.querySelector('meta[name="description"]')?.content;
+        const extractedDesc = (ogDesc || metaDesc || "").trim();
+
+        const imageSet = new Set();
+        const ogImg = doc.querySelector('meta[property="og:image"]')?.content;
+        if (ogImg) imageSet.add(resolveUrl(url, ogImg));
+
+        doc.querySelectorAll("img").forEach(img => {
+          const src = img.getAttribute("src") || img.getAttribute("data-src");
+          if (src && !src.includes("logo") && !src.includes("icon") && !src.endsWith(".svg")) {
+            const fullUrl = resolveUrl(url, src);
+            if (fullUrl.startsWith("http")) imageSet.add(fullUrl);
+          }
+        });
+
+        const specsList = [];
+        doc.querySelectorAll("tr").forEach(tr => {
+          const cells = tr.querySelectorAll("td, th");
+          if (cells.length === 2) {
+            const k = cells[0].innerText.trim().replace(/\s+/g, " ");
+            const v = cells[1].innerText.trim().replace(/\s+/g, " ");
+            if (k && v && k.length < 45 && v.length < 80) {
+              specsList.push(`${k}: ${v}`);
+            }
+          }
+        });
+
+        if (specsList.length === 0) {
+          doc.querySelectorAll("li").forEach(li => {
+            const txt = li.innerText.trim().replace(/\s+/g, " ");
+            if (txt.includes(":") && txt.length > 5 && txt.length < 85) {
+              specsList.push(txt);
+            }
+          });
+        }
+
+        document.getElementById("prodTitle").value = extractedTitle;
+        document.getElementById("prodDesc").value = extractedDesc;
+        document.getElementById("prodImages").value = Array.from(imageSet).slice(0, 6).join("\n");
+        document.getElementById("prodSpecs").value = specsList.slice(0, 10).join("\n");
+
+        statusEl.innerText = "✅ Данните са извлечени успешно! Въведи ТВОЯТА цена отдолу и натисни Публикувай.";
+        statusEl.className = "text-xs text-emerald-400 font-bold";
+      } catch (err) {
+        statusEl.innerText = "⚠️ Сайтът блокира автоматичното четене. Попълни заглавието, снимката и цената ръчно отдолу.";
+        statusEl.className = "text-xs text-yellow-400 font-semibold";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "⚡ Извлечи данните";
+      }
+    }
+
+    function resolveUrl(base, relative) {
+      try {
+        return new URL(relative, base).href;
+      } catch {
+        return relative;
+      }
+    }
+
+    // ==================== ЗАПАЗВАНЕ НА НОВА ОБЯВА ====================
+    function saveNewBike() {
+      const title = document.getElementById("prodTitle").value.trim();
+      const price = parseFloat(document.getElementById("prodPrice").value);
+      const currency = document.getElementById("prodCurrency").value;
+      const badge = document.getElementById("prodBadge").value.trim() || "НАЛИЧЕН";
+      const images = document.getElementById("prodImages").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const specs = document.getElementById("prodSpecs").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      if (!title || isNaN(price) || images.length === 0) {
+        alert("Попълни поне Заглавие, Твоята Цена и 1 линк за снимка!");
+        return;
+      }
+
+      const newBike = {
+        id: Date.now(),
+        title,
+        price,
+        currency,
+        badge,
+        images,
+        specs,
+        desc
+      };
+
+      bikes.unshift(newBike);
+      saveToStorage();
+      renderProducts();
+      renderAdminList();
+
+      document.getElementById("scrapeUrlInput").value = "";
+      document.getElementById("prodTitle").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodImages").value = "";
+      document.getElementById("prodSpecs").value = "";
+      document.getElementById("prodDesc").value = "";
+
+      alert("🎉 Моторът е качен успешно в магазина на твоята цена!");
+    }
+
+    function deleteBike(id) {
+      if (!confirm("Сигурен ли си, че искаш да изтриеш този мотор?")) return;
+      bikes = bikes.filter(b => b.id !== id);
+      saveToStorage();
+      renderProducts();
+      renderAdminList();
+    }
+
+    function updateBikePrice(id) {
+      const bike = bikes.find(b => b.id === id);
+      const newPrice = prompt(`Нова цена за "${bike.title}" (${bike.currency}):`, bike.price);
+      if (newPrice !== null && !isNaN(parseFloat(newPrice))) {
+        bike.price = parseFloat(newPrice);
+        saveToStorage();
+        renderProducts();
+        renderAdminList();
+      }
+    }
+
+    // ==================== РЕНДВАНЕ НА МАГАЗИНА ====================
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+
+      let filtered = bikes.filter(b =>
+        b.title.toLowerCase().includes(query) ||
+        b.desc.toLowerCase().includes(query) ||
+        b.specs.some(s => s.toLowerCase().includes(query))
+      );
+
+      if (sort === "price_asc") filtered.sort((a, b) => a.price - b.price);
+      if (sort === "price_desc") filtered.sort((a, b) => b.price - a.price);
+
+      document.getElementById("totalBikes").innerText = filtered.length;
+
+      grid.innerHTML = filtered.map(bike => `
+        <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-md card-hover flex flex-col">
+          <div class="relative h-60 bg-slate-100 cursor-pointer overflow-hidden" onclick="openDetails(${bike.id})">
+            <img src="${bike.images[0]}" alt="${bike.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500" onerror="this.src='https://via.placeholder.com/600x400?text=Motor'" />
+            <span class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-black px-3 py-1 rounded-full shadow">
+              ${bike.badge}
+            </span>
+            ${bike.images.length > 1 ? `<span class="absolute bottom-3 right-3 bg-black/70 text-white text-xs font-bold px-2.5 py-1 rounded-lg">📷 ${bike.images.length} снимки</span>` : ""}
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 onclick="openDetails(${bike.id})" class="text-xl font-black text-slate-900 mb-2 cursor-pointer hover:text-orange-600 transition">
+              ${bike.title}
+            </h3>
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${bike.specs.slice(0, 3).map(s => `<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg">${s}</span>`).join("")}
+            </div>
+            <p class="text-slate-500 text-sm line-clamp-2 mb-5 flex-1">${bike.desc}</p>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-400 block font-semibold">Цена</span>
+                <span class="text-2xl font-black text-slate-950">${bike.price.toLocaleString()} <span class="text-orange-600">${bike.currency}</span></span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="openDetails(${bike.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3.5 py-2.5 rounded-xl text-sm transition">
+                  Детайли
+                </button>
+                <button onclick="addToCart(${bike.id})" class="gradient-hero text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow hover:opacity-95 transition">
+                  Купи
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openDetails(id) {
+      const bike = bikes.find(b => b.id === id);
+      if (!bike) return;
+
+      const modal = document.getElementById("productModal");
+      document.getElementById("modalContent").innerHTML = `
+        <div class="relative">
+          <button onclick="closeDetails()" class="absolute top-4 right-4 z-10 bg-black/70 text-white w-10 h-10 rounded-full text-2xl font-bold flex items-center justify-center hover:bg-black">&times;</button>
+          <img id="mainModalImg" src="${bike.images[0]}" class="w-full h-80 sm:h-96 object-cover bg-slate-100" />
+          ${bike.images.length > 1 ? `
+            <div class="flex gap-2 p-3 bg-slate-100 overflow-x-auto">
+              ${bike.images.map(img => `
+                <img src="${img}" onclick="document.getElementById('mainModalImg').src='${img}'" class="w-20 h-16 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-orange-500" />
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">${bike.title}</h2>
+            <span class="text-3xl font-black text-orange-600">${bike.price.toLocaleString()} ${bike.currency}</span>
+          </div>
+          <p class="text-slate-600 text-sm leading-relaxed mb-6">${bike.desc}</p>
+          <h4 class="font-extrabold text-slate-900 mb-3 uppercase text-xs tracking-wider">Технически характеристики:</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
+            ${bike.specs.map(s => `<div class="bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-800">⚡ ${s}</div>`).join("")}
+          </div>
+          <button onclick="addToCart(${bike.id}); closeDetails();" class="w-full gradient-hero text-white font-black py-4 rounded-2xl text-lg shadow-xl hover:opacity-95 transition">
+            🛒 ДОБАВИ В КОЛИЧКАТА
+          </button>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function closeDetails() {
+      document.getElementById("productModal").classList.add("hidden");
+    }
+
+    // ==================== КОЛИЧКА ====================
+    function addToCart(id) {
+      const bike = bikes.find(b => b.id === id);
+      if (!bike) return;
+      cart.push(bike);
+      document.getElementById("cartCount").innerText = cart.length;
+      openCart();
+    }
+
+    function openCart() {
+      const itemsEl = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p class="text-slate-400 text-sm text-center py-6">Количката е празна.</p>`;
+        document.getElementById("cartTotal").innerText = "0 €";
+      } else {
+        itemsEl.innerHTML = cart.map((item, idx) => `
+          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${item.title}</div>
+              <div class="text-xs font-extrabold text-orange-600">${item.price.toLocaleString()} ${item.currency}</div>
+            </div>
+            <button onclick="removeFromCart(${idx})" class="text-red-500 font-bold text-xs hover:underline">Премахни</button>
+          </div>
+        `).join("");
+        const total = cart.reduce((sum, i) => sum + i.price, 0);
+        document.getElementById("cartTotal").innerText = `${total.toLocaleString()} ${cart[0].currency}`;
+      }
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      document.getElementById("cartCount").innerText = cart.length;
+      openCart();
+    }
+
+    function closeCart() {
+      document.getElementById("cartModal").classList.add("hidden");
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      alert("✅ Поръчката ти е приета! Ще се свържем с теб по телефон/Viber за потвърждение.");
+      cart = [];
+      document.getElementById("cartCount").innerText = "0";
+      closeCart();
+    }
+
+    // ==================== АДМИН ДОСТЪП ====================
+    function toggleAdminAuth() {
+      if (isAdminLoggedIn) {
+        showAdminView();
+      } else {
+        document.getElementById("loginModal").classList.remove("hidden");
+        document.getElementById("adminPassInput").focus();
+      }
+    }
+
+    function checkAdminPass() {
+      const val = document.getElementById("adminPassInput").value;
+      if (val === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("loginModal").classList.add("hidden");
+        showAdminView();
+      } else {
+        alert("❌ Грешна парола!");
+      }
+    }
+
+    function showAdminView() {
+      document.getElementById("storeView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      renderAdminList();
+    }
+
+    function showStoreView() {
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("storeView").classList.remove("hidden");
+      renderProducts();
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      showStoreView();
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById("adminProductsList");
+      list.innerHTML = bikes.map(b => `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-700">
+          <div class="flex items-center gap-3">
+            <img src="${b.images[0]}" class="w-14 h-14 rounded-lg object-cover bg-slate-800" />
+            <div>
+              <div class="font-bold text-white text-sm">${b.title}</div>
+              <div class="text-orange-400 font-black text-sm">${b.price.toLocaleString()} ${b.currency}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="updateBikePrice(${b.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg">✏️ Смени цена</button>
+            <button onclick="deleteBike(${b.id})" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-xs font-bold px-3 py-2 rounded-lg border border-red-600/40">🗑️ Изтрий</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bikes, null, 2));
+      const a = document.createElement("a");
+      a.href = dataStr;
+      a.download = "motori_baza.json";
+      a.click();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
